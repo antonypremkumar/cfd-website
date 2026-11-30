@@ -64,7 +64,22 @@ const noteCount = posts.length;
 							</a>
 						</div>
 					</div>
-					<!-- 5b: Navier–Stokes card goes here -->
+					<!-- 5b: Navier–Stokes card -->
+					<figure class="equation-card">
+						<figcaption class="mono-label">Incompressible Navier–Stokes</figcaption>
+						<div class="equations">
+							<div>
+								<i>∂</i><b>u</b>/<i>∂t</i> + (<b>u</b>·∇)<b>u</b> = −∇<i>p</i>/<i>ρ</i> + <i>ν</i>∇²<b>u</b>
+							</div>
+							<div>∇·<b>u</b> = 0</div>
+						</div>
+						<dl class="symbols">
+							<div><dt><b>u</b></dt><dd>velocity</dd></div>
+							<div><dt><i>p</i></dt><dd>pressure</dd></div>
+							<div><dt><i>ρ</i></dt><dd>density</dd></div>
+							<div><dt><i>ν</i></dt><dd>kinematic viscosity</dd></div>
+						</dl>
+					</figure>
 				</div>
 			</section>
 			<!-- 5c: Topics -->
@@ -164,7 +179,60 @@ const noteCount = posts.length;
 		color: var(--ink);
 	}
 
+	.equation-card {
+		flex: 1 1 380px;
+		min-width: 0;
+		margin: 0;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		padding: 28px 32px;
+		box-shadow: var(--shadow);
+	}
+	.equation-card figcaption {
+		font-size: 12px;
+		margin-bottom: 20px;
+	}
+	.equations {
+		font-family: var(--font-math);
+		font-size: 26px;
+		line-height: 2;
+		color: var(--ink);
+		overflow-x: auto;
+	}
+	.equations div {
+		white-space: nowrap;
+	}
+	.symbols {
+		margin: 20px 0 0;
+		padding-top: 16px;
+		border-top: 1px dashed var(--border);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px 20px;
+		font-size: 13px;
+		line-height: 1.5;
+		color: var(--ink-2);
+	}
+	.symbols div {
+		display: flex;
+		gap: 6px;
+	}
+	.symbols dt {
+		font-family: var(--font-math);
+		color: var(--ink);
+	}
+	.symbols dd {
+		margin: 0;
+	}
+
 	@media (max-width: 640px) {
+		.equation-card {
+			padding: 22px 20px;
+		}
+		.equations {
+			font-size: 21px;
+		}
 		.hero-inner {
 			padding: 56px 20px 64px;
 		}

@@ -19,6 +19,7 @@
   --font-heading: 'Space Grotesk Variable', system-ui, sans-serif;
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-math: 'STIX Two Text Variable', 'Times New Roman', serif;
 
   /* layout */
   --max-width: 1160px;
