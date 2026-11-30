@@ -11,7 +11,7 @@ Rebuilding https://computational-fluid-dynamics.com/ from a fresh Astro blog sta
 1. ✅ Create a fresh blog-starter project and run it
 2. ✅ Remove sample posts, add first real post, set site title (`src/consts.ts`)
 3. ✅ Design tokens + self-hosted fonts (`src/styles/global.css`, `BaseHead.astro`)
-4. Header and footer components
+4. ✅ Header and footer components
 5. Homepage (hero + Navier–Stokes card, topic cards, latest notes)
 6. `topic` field in `src/content.config.ts` + "All notes" page with topic filters
 7. Post layout: table of contents, KaTeX maths (remark-math + rehype-katex), prev/next

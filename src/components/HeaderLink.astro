@@ -4,21 +4,39 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'a'>;
 
 const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+
+// Mark the link for the section we're in, e.g. /blog/some-post → "Notes".
+// Links with a #fragment (like /#topics) are never marked current.
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const target = String(href ?? '');
+const isActive =
+	!target.includes('#') &&
+	target !== '/' &&
+	(pathname === target || pathname.startsWith(target + '/'));
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a
+	href={href}
+	class:list={[className, { active: isActive }]}
+	aria-current={isActive ? 'page' : undefined}
+	{...props}
+>
 	<slot />
 </a>
+
 <style>
 	a {
-		display: inline-block;
+		color: var(--ink);
+		padding: 10px 0;
+		border-bottom: 2px solid transparent;
+	}
+	a:hover {
+		color: var(--link-hover);
 		text-decoration: none;
+		border-bottom-color: var(--border-strong);
 	}
 	a.active {
-		font-weight: bolder;
-		text-decoration: underline;
+		color: var(--accent);
+		border-bottom-color: var(--accent);
 	}
 </style>
