@@ -1,8 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = await getCollection('blog');
+const noteCount = posts.length;
 ---
 
 <!doctype html>
@@ -12,48 +16,163 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	</head>
 	<body>
 		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+		<main class="home">
+			<!-- 5a: Hero -->
+			<section class="hero">
+				<svg
+					class="flow-lines"
+					viewBox="0 0 1440 560"
+					preserveAspectRatio="none"
+					aria-hidden="true"
+				>
+					<g fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.22">
+						<path d="M0 90 C 300 90, 420 150, 720 150 S 1140 70, 1440 90"></path>
+						<path d="M0 150 C 300 150, 430 220, 720 215 S 1140 130, 1440 150"></path>
+						<path d="M0 210 C 320 210, 460 300, 720 285 S 1140 190, 1440 210"></path>
+						<path d="M0 270 C 340 270, 500 380, 720 360 S 1140 250, 1440 270"></path>
+						<path d="M0 330 C 340 330, 500 440, 720 430 S 1140 310, 1440 330"></path>
+						<path d="M0 390 C 320 390, 460 480, 720 490 S 1140 370, 1440 390"></path>
+						<path d="M0 450 C 300 450, 430 520, 720 540 S 1140 430, 1440 450"></path>
+					</g>
+				</svg>
+				<div class="hero-inner">
+					<div class="hero-text">
+						<span class="mono-label eyebrow">A learning notebook by Antony Premkumar</span>
+						<h1>Learning computational fluid dynamics, one equation at a time.</h1>
+						<p class="lead">
+							Notes on the theory, the numerical methods and the code behind CFD — from the
+							Navier–Stokes equations to OpenFOAM, the Lattice Boltzmann method and multithreaded
+							C++.
+						</p>
+						<div class="actions">
+							<a class="button primary" href="/blog/governing-equations/">
+								Start with the governing equations
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+								>
+							</a>
+							<a class="button secondary" href="/blog/">
+								Browse all {noteCount} {noteCount === 1 ? 'note' : 'notes'}
+							</a>
+						</div>
+					</div>
+					<!-- 5b: Navier–Stokes card goes here -->
+				</div>
+			</section>
+			<!-- 5c: Topics -->
+			<!-- 5d: Latest notes -->
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	/* The homepage uses the full width, not the 720px reading column. */
+	main.home {
+		width: auto;
+		max-width: none;
+		padding: 0;
+	}
+
+	.hero {
+		position: relative;
+		overflow: hidden;
+		border-bottom: 1px solid var(--border);
+	}
+	.flow-lines {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		color: var(--accent);
+		opacity: 0.55;
+	}
+	.hero-inner {
+		position: relative;
+		max-width: var(--max-width);
+		margin: 0 auto;
+		padding: 96px 32px 104px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 56px;
+		align-items: center;
+	}
+	.hero-text {
+		flex: 999 1 520px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.eyebrow {
+		color: var(--ink-2);
+	}
+	.hero h1 {
+		margin: 0;
+		font-size: 60px;
+		line-height: 1.04;
+	}
+	.lead {
+		margin: 0;
+		font-size: 19px;
+		line-height: 1.6;
+		color: var(--ink-2);
+		max-width: 560px;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 8px;
+	}
+	.button {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 48px;
+		padding: 0 22px;
+		border-radius: 10px;
+		font-weight: 600;
+		font-size: 15px;
+	}
+	.button:hover {
+		text-decoration: none;
+	}
+	.primary {
+		background: var(--accent);
+		color: #fff;
+	}
+	.primary:hover {
+		background: var(--link-hover);
+		color: #fff;
+	}
+	.secondary {
+		border: 1px solid var(--border-strong);
+		background: var(--surface);
+		color: var(--ink);
+	}
+	.secondary:hover {
+		border-color: var(--muted);
+		color: var(--ink);
+	}
+
+	@media (max-width: 640px) {
+		.hero-inner {
+			padding: 56px 20px 64px;
+		}
+		.hero h1 {
+			font-size: 40px;
+		}
+		.lead {
+			font-size: 17px;
+		}
+	}
+</style>
