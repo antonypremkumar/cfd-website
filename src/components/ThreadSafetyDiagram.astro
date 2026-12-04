@@ -1,0 +1,155 @@
+<figure class="thread-safety-diagram">
+	<svg
+		viewBox="0 0 720 232"
+		role="img"
+		aria-labelledby="thread-safety-title thread-safety-description"
+	>
+		<title id="thread-safety-title">Two threads accessing the same std::thread object</title>
+		<desc id="thread-safety-description">
+			Main and Thread A both access the shared threadA object. Animated markers show that their
+			accesses can overlap without synchronization.
+		</desc>
+		<defs>
+			<marker
+				id="thread-safety-arrow"
+				viewBox="0 0 10 10"
+				refX="8"
+				refY="5"
+				markerWidth="6"
+				markerHeight="6"
+				orient="auto-start-reverse"
+			>
+				<path d="M 0 0 L 10 5 L 0 10 z" />
+			</marker>
+		</defs>
+
+		<rect class="thread-card" x="16" y="24" width="226" height="72" rx="10" />
+		<text class="thread-name" x="32" y="53">Main</text>
+		<text class="thread-action" x="32" y="77">joinable() · join()</text>
+
+		<rect class="thread-card" x="16" y="136" width="226" height="72" rx="10" />
+		<text class="thread-name" x="32" y="165">Thread A</text>
+		<text class="thread-action" x="32" y="189">get_id() · joinable()</text>
+
+		<path class="access-line" d="M 242 60 H 414" marker-end="url(#thread-safety-arrow)" />
+		<path class="access-line" d="M 242 172 H 414" marker-end="url(#thread-safety-arrow)" />
+		<circle class="access-pulse pulse-main" cx="255" cy="60" r="7" />
+		<circle class="access-pulse pulse-worker" cx="255" cy="172" r="7" />
+
+		<rect class="shared-object" x="426" y="36" width="278" height="160" rx="12" />
+		<text class="shared-label" x="446" y="71">Same object</text>
+		<text class="object-name" x="446" y="111">threadA</text>
+		<text class="object-state" x="446" y="143">join state · thread ID</text>
+		<text class="object-warning" x="446" y="174">no synchronization</text>
+	</svg>
+	<figcaption>
+		Both threads touch the same <code>threadA</code> object. These accesses can overlap; the
+		animation is conceptual, not a prediction of a particular execution order.
+	</figcaption>
+</figure>
+
+<style>
+	.thread-safety-diagram {
+		margin: 2rem 0;
+	}
+
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		font-family: inherit;
+	}
+
+	.thread-card {
+		fill: var(--surface);
+		stroke: var(--muted);
+		stroke-width: 2;
+	}
+
+	.thread-name,
+	.shared-label {
+		fill: var(--ink);
+		font-size: 19px;
+		font-weight: 700;
+	}
+
+	.thread-action,
+	.object-state {
+		fill: var(--ink-2);
+		font-size: 15px;
+	}
+
+	.access-line {
+		fill: none;
+		stroke: var(--muted);
+		stroke-width: 2;
+		stroke-dasharray: 6 6;
+	}
+
+	marker path {
+		fill: var(--muted);
+	}
+
+	.access-pulse {
+		fill: var(--accent);
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: access 2.4s ease-in-out infinite;
+	}
+
+	.pulse-worker {
+		animation-delay: -0.6s;
+	}
+
+	.shared-object {
+		fill: var(--tag-bg);
+		stroke: var(--accent);
+		stroke-width: 2;
+	}
+
+	.object-name {
+		fill: var(--tag-ink);
+		font-family: var(--font-mono);
+		font-size: 23px;
+		font-weight: 700;
+	}
+
+	.object-warning {
+		fill: #9c2f28;
+		font-size: 15px;
+		font-weight: 700;
+	}
+
+	figcaption {
+		margin-top: 0.75rem;
+		color: var(--muted);
+		font-size: 0.9rem;
+		line-height: 1.5;
+	}
+
+	@keyframes access {
+		0% {
+			opacity: 0;
+			transform: translateX(0) scale(0.65);
+		}
+		20% {
+			opacity: 1;
+			transform: translateX(0) scale(1);
+		}
+		65% {
+			opacity: 1;
+			transform: translateX(140px) scale(1);
+		}
+		100% {
+			opacity: 0;
+			transform: translateX(140px) scale(0.65);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.access-pulse {
+			animation: none;
+			opacity: 1;
+		}
+	}
+</style>
