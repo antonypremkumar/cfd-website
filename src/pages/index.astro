@@ -4,6 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { TOPIC_INFO } from '../topics';
 
 const posts = await getCollection('blog');
 const noteCount = posts.length;
@@ -17,34 +18,11 @@ const latest = [...posts]
 const formatDate = (date: Date) =>
 	date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-// Note counts are typed in by hand for now (they match the old site).
-// Step 6 adds a `topic` field to posts, and then these get counted automatically.
-const topics = [
-	{
-		code: '01 / theory',
-		name: 'CFD theory',
-		desc: 'Governing equations, derivations, definitions and chemical kinetics.',
-		count: 4,
-	},
-	{
-		code: '02 / methods',
-		name: 'Methods & solvers',
-		desc: 'The Lattice Boltzmann method and getting started with OpenFOAM.',
-		count: 2,
-	},
-	{
-		code: '03 / c++',
-		name: 'C++ & concurrency',
-		desc: 'Modern C++ for solvers: scoped enums, threads and thread safety.',
-		count: 4,
-	},
-	{
-		code: '04 / infra',
-		name: 'Infrastructure',
-		desc: 'Running simulations on a private cloud.',
-		count: 1,
-	},
-];
+// One card per topic, with the number of posts in it.
+const topics = Object.entries(TOPIC_INFO).map(([key, info]) => ({
+	...info,
+	count: posts.filter((post) => post.data.topic === key).length,
+}));
 ---
 
 <!doctype html>
@@ -156,7 +134,7 @@ const topics = [
 										{formatDate(post.data.pubDate)}
 									</time>
 									<span class="note-title">{post.data.title}</span>
-									{/* Topic tag goes here once posts have a `topic` field (step 6). */}
+									<span class="tag">{TOPIC_INFO[post.data.topic].name}</span>
 								</a>
 							</li>
 						))
@@ -412,6 +390,15 @@ const topics = [
 		font-family: var(--font-mono);
 		font-size: 13px;
 		color: var(--muted);
+	}
+	.tag {
+		padding: 4px 10px;
+		border-radius: 999px;
+		background: var(--chip);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1.4;
+		color: var(--ink-2);
 	}
 	.note-title {
 		flex: 1 1 360px;
