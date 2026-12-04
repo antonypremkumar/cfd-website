@@ -4,21 +4,44 @@ import BlogPost from '../../layouts/BlogPost.astro';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+	return posts.map((post) => {
+		// Previous / next stay within the post's topic, oldest to newest:
+		// "Previous" is the next-older post, "Next" the next-newer one.
+		const sameTopic = posts
+			.filter((p) => p.data.topic === post.data.topic)
+			.sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+		const i = sameTopic.findIndex((p) => p.id === post.id);
+		return {
+			params: { slug: post.id },
+			props: { post, prev: sameTopic[i - 1], next: sameTopic[i + 1] },
+		};
+	});
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
+type Props = {
+	post: CollectionEntry<'blog'>;
+	prev?: CollectionEntry<'blog'>;
+	next?: CollectionEntry<'blog'>;
+};
+
+const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 
 // About 200 words a minute, at least 1 minute.
 const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const readingTime = Math.max(1, Math.round(words / 200));
+
+// Just what the layout needs for the links.
+const link = (p?: CollectionEntry<'blog'>) =>
+	p ? { href: `/blog/${p.id}/`, title: p.data.title } : undefined;
 ---
 
-<BlogPost {...post.data} readingTime={readingTime} headings={headings}>
+<BlogPost
+	{...post.data}
+	readingTime={readingTime}
+	headings={headings}
+	prev={link(prev)}
+	next={link(next)}
+>
 	<Content />
 </BlogPost>

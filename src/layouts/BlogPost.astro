@@ -16,6 +16,9 @@ type Props = Omit<CollectionEntry<'blog'>['data'], 'topic'> & {
 	readingTime?: number;
 	/** The post's headings, for the "On this page" list. */
 	headings?: MarkdownHeading[];
+	/** Neighbouring posts in the same topic. */
+	prev?: { href: string; title: string };
+	next?: { href: string; title: string };
 };
 
 const {
@@ -27,6 +30,8 @@ const {
 	topic,
 	readingTime,
 	headings = [],
+	prev,
+	next,
 } = Astro.props;
 
 // "On this page" lists the ## headings. With fewer than two it isn't worth showing.
@@ -113,7 +118,25 @@ const formatDate = (date: Date) =>
 					<slot />
 				</div>
 
-				<!-- 7d: Previous / next links go here -->
+				<!-- 7d: Previous / next within the topic -->
+				{
+					topic && (prev || next) && (
+						<nav class="pager" aria-label={`More in ${TOPIC_INFO[topic].name}`}>
+							{prev && (
+								<a class="pager-link" href={prev.href} rel="prev">
+									<span class="pager-dir">← Previous</span>
+									<span class="pager-title">{prev.title}</span>
+								</a>
+							)}
+							{next && (
+								<a class="pager-link pager-next" href={next.href} rel="next">
+									<span class="pager-dir">Next →</span>
+									<span class="pager-title">{next.title}</span>
+								</a>
+							)}
+						</nav>
+					)
+				}
 			</article>
 		</main>
 		<Footer />
@@ -288,7 +311,53 @@ const formatDate = (date: Date) =>
 		font-size: 1.35em;
 	}
 
+	/* 7d: Previous / next */
+	.pager {
+		margin-top: 72px;
+		padding-top: 32px;
+		border-top: 1px solid var(--border);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+	.pager-link {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 20px 22px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		color: var(--ink);
+	}
+	.pager-link:hover {
+		text-decoration: none;
+		color: var(--ink);
+		border-color: var(--border-strong);
+		box-shadow: var(--shadow);
+	}
+	/* "Next" always sits in the right-hand column, even without a "Previous". */
+	.pager-next {
+		grid-column: 2;
+		text-align: right;
+	}
+	.pager-dir {
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.pager-title {
+		font-size: 17px;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
 	@media (max-width: 640px) {
+		.pager {
+			grid-template-columns: 1fr;
+		}
+		.pager-next {
+			grid-column: auto;
+		}
 		.prose :global(.katex-display) {
 			padding: 16px 18px;
 		}
