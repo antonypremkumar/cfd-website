@@ -7,6 +7,35 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = await getCollection('blog');
 const noteCount = posts.length;
+
+// Note counts are typed in by hand for now (they match the old site).
+// Step 6 adds a `topic` field to posts, and then these get counted automatically.
+const topics = [
+	{
+		code: '01 / theory',
+		name: 'CFD theory',
+		desc: 'Governing equations, derivations, definitions and chemical kinetics.',
+		count: 4,
+	},
+	{
+		code: '02 / methods',
+		name: 'Methods & solvers',
+		desc: 'The Lattice Boltzmann method and getting started with OpenFOAM.',
+		count: 2,
+	},
+	{
+		code: '03 / c++',
+		name: 'C++ & concurrency',
+		desc: 'Modern C++ for solvers: scoped enums, threads and thread safety.',
+		count: 4,
+	},
+	{
+		code: '04 / infra',
+		name: 'Infrastructure',
+		desc: 'Running simulations on a private cloud.',
+		count: 1,
+	},
+];
 ---
 
 <!doctype html>
@@ -83,6 +112,26 @@ const noteCount = posts.length;
 				</div>
 			</section>
 			<!-- 5c: Topics -->
+			<section id="topics" class="topics">
+				<div class="section-head">
+					<h2>Topics</h2>
+					<span class="section-note">Four tracks I'm working through</span>
+				</div>
+				<div class="topic-grid">
+					{
+						topics.map((t) => (
+							<a class="topic-card" href="/blog/">
+								<span class="topic-code">{t.code}</span>
+								<span class="topic-name">{t.name}</span>
+								<span class="topic-desc">{t.desc}</span>
+								<span class="topic-count">
+									{t.count} {t.count === 1 ? 'note' : 'notes'}
+								</span>
+							</a>
+						))
+					}
+				</div>
+			</section>
 			<!-- 5d: Latest notes -->
 		</main>
 		<Footer />
@@ -226,7 +275,76 @@ const noteCount = posts.length;
 		margin: 0;
 	}
 
+	.topics {
+		max-width: var(--max-width);
+		margin: 0 auto;
+		padding: 88px 32px 32px;
+		scroll-margin-top: 16px;
+	}
+	.section-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+		margin-bottom: 28px;
+	}
+	.section-head h2 {
+		margin: 0;
+		font-size: 32px;
+	}
+	.section-note {
+		font-size: 15px;
+		color: var(--muted);
+	}
+	.topic-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 16px;
+	}
+	.topic-card {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 24px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		color: var(--ink);
+		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	.topic-card:hover {
+		text-decoration: none;
+		color: var(--ink);
+		border-color: var(--border-strong);
+		box-shadow: var(--shadow);
+	}
+	.topic-code {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--accent);
+	}
+	.topic-name {
+		font-family: var(--font-heading);
+		font-weight: 600;
+		font-size: 21px;
+		line-height: 1.2;
+	}
+	.topic-desc {
+		font-size: 14px;
+		line-height: 1.55;
+		color: var(--ink-2);
+	}
+	.topic-count {
+		margin-top: auto;
+		font-size: 13px;
+		color: var(--muted);
+	}
+
 	@media (max-width: 640px) {
+		.topics {
+			padding: 56px 20px 24px;
+		}
 		.equation-card {
 			padding: 22px 20px;
 		}
