@@ -2,6 +2,9 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// The four topic tracks. Labels and descriptions for each live on the pages that show them.
+export const TOPICS = ['theory', 'methods', 'cpp', 'infra'] as const;
+
 const blog = defineCollection({
 	// Load Markdown and MDX files in the `src/content/blog/` directory.
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
@@ -14,6 +17,8 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			// Which track the post belongs to: theory, methods, cpp or infra.
+			topic: z.enum(TOPICS),
 		}),
 });
 
