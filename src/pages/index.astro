@@ -8,6 +8,15 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 const posts = await getCollection('blog');
 const noteCount = posts.length;
 
+// The five newest posts, newest first.
+const latest = [...posts]
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 5);
+
+// "28 Mar 2026", as in the design.
+const formatDate = (date: Date) =>
+	date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
 // Note counts are typed in by hand for now (they match the old site).
 // Step 6 adds a `topic` field to posts, and then these get counted automatically.
 const topics = [
@@ -133,6 +142,27 @@ const topics = [
 				</div>
 			</section>
 			<!-- 5d: Latest notes -->
+			<section class="latest">
+				<div class="section-head latest-head">
+					<h2>Latest notes</h2>
+					<a class="all-link" href="/blog/">All notes →</a>
+				</div>
+				<ul class="note-list">
+					{
+						latest.map((post) => (
+							<li>
+								<a href={`/blog/${post.id}/`}>
+									<time datetime={post.data.pubDate.toISOString()}>
+										{formatDate(post.data.pubDate)}
+									</time>
+									<span class="note-title">{post.data.title}</span>
+									{/* Topic tag goes here once posts have a `topic` field (step 6). */}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
 		</main>
 		<Footer />
 	</body>
@@ -341,9 +371,68 @@ const topics = [
 		color: var(--muted);
 	}
 
+	.latest {
+		max-width: var(--max-width);
+		margin: 0 auto;
+		padding: 64px 32px 96px;
+	}
+	.latest-head {
+		margin-bottom: 12px;
+	}
+	.all-link {
+		font-size: 15px;
+		font-weight: 600;
+	}
+	.note-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.note-list li {
+		border-bottom: 1px solid var(--border);
+	}
+	.note-list a {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 8px 24px;
+		padding: 22px 0;
+		color: var(--ink);
+	}
+	.note-list a:hover {
+		text-decoration: none;
+	}
+	.note-list a:hover .note-title {
+		color: var(--link);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.note-list time {
+		width: 120px;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.note-title {
+		flex: 1 1 360px;
+		font-size: 19px;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
 	@media (max-width: 640px) {
 		.topics {
 			padding: 56px 20px 24px;
+		}
+		.latest {
+			padding: 48px 20px 64px;
+		}
+		.note-list a {
+			padding: 18px 0;
+		}
+		.note-title {
+			flex-basis: 100%;
+			font-size: 17px;
 		}
 		.equation-card {
 			padding: 22px 20px;
