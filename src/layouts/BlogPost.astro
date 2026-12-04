@@ -1,6 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
@@ -13,9 +14,24 @@ type Props = Omit<CollectionEntry<'blog'>['data'], 'topic'> & {
 	topic?: CollectionEntry<'blog'>['data']['topic'];
 	/** Minutes to read, worked out from the post's text. */
 	readingTime?: number;
+	/** The post's headings, for the "On this page" list. */
+	headings?: MarkdownHeading[];
 };
 
-const { title, description, pubDate, updatedDate, heroImage, topic, readingTime } = Astro.props;
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	topic,
+	readingTime,
+	headings = [],
+} = Astro.props;
+
+// "On this page" lists the ## headings. With fewer than two it isn't worth showing.
+const toc = headings.filter((h) => h.depth === 2);
+const showToc = toc.length >= 2;
 
 // "28 Mar 2026", as on the other pages.
 const formatDate = (date: Date) =>
@@ -31,7 +47,7 @@ const formatDate = (date: Date) =>
 	<body>
 		<Header />
 		<main class="post">
-			<!-- 7a: Sidebar. The "On this page" list comes in 7c. -->
+			<!-- 7a: Sidebar -->
 			<aside class="sidebar">
 				<a class="back" href="/blog/">
 					<svg
@@ -47,6 +63,20 @@ const formatDate = (date: Date) =>
 					>
 					All notes
 				</a>
+
+				<!-- 7c: On this page -->
+				{
+					showToc && (
+						<nav class="toc" aria-label="On this page">
+							<span class="mono-label toc-label">On this page</span>
+							{toc.map((h) => (
+								<a href={`#${h.slug}`} data-slug={h.slug}>
+									{h.text}
+								</a>
+							))}
+						</nav>
+					)
+				}
 			</aside>
 
 			<article>
@@ -87,6 +117,31 @@ const formatDate = (date: Date) =>
 			</article>
 		</main>
 		<Footer />
+		<script>
+			// 7c: Highlight the section you're reading in "On this page".
+			const links = document.querySelectorAll<HTMLAnchorElement>('.toc a');
+			const sections = [...links]
+				.map((link) => document.getElementById(link.dataset.slug ?? ''))
+				.filter((el): el is HTMLElement => el !== null);
+
+			function update() {
+				// The current section is the last heading that has scrolled past the top third.
+				const line = window.innerHeight / 3;
+				let current = sections[0];
+				for (const heading of sections) {
+					if (heading.getBoundingClientRect().top <= line) current = heading;
+				}
+				links.forEach((link) => {
+					if (link.dataset.slug === current?.id) link.setAttribute('aria-current', 'location');
+					else link.removeAttribute('aria-current');
+				});
+			}
+
+			if (sections.length > 0) {
+				update();
+				window.addEventListener('scroll', update, { passive: true });
+			}
+		</script>
 	</body>
 </html>
 
@@ -116,6 +171,46 @@ const formatDate = (date: Date) =>
 		font-weight: 500;
 		align-self: flex-start;
 	}
+	.toc {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.toc-label {
+		font-size: 12px;
+		margin-bottom: 8px;
+	}
+	.toc a {
+		padding: 8px 0 8px 14px;
+		border-left: 2px solid var(--border);
+		color: var(--ink-2);
+		line-height: 1.4;
+	}
+	.toc a:hover {
+		color: var(--ink);
+		text-decoration: none;
+		border-left-color: var(--border-strong);
+	}
+	.toc a[aria-current] {
+		border-left-color: var(--accent);
+		color: var(--ink);
+		font-weight: 500;
+	}
+	/* On wide screens the list stays in view while you scroll. */
+	@media (min-width: 960px) {
+		.toc {
+			position: sticky;
+			top: 24px;
+		}
+		.sidebar {
+			align-self: stretch;
+		}
+	}
+	/* Leave a little room above a heading when jumping to it. */
+	.prose :global(h2) {
+		scroll-margin-top: 24px;
+	}
+
 	article {
 		flex: 999 1 600px;
 		min-width: 0;
