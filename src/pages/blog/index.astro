@@ -14,6 +14,7 @@ const posts = (await getCollection('blog')).sort(
 // Topics with no posts yet are left out.
 const groups = Object.entries(TOPIC_INFO)
 	.map(([key, info]) => ({
+		key,
 		...info,
 		posts: posts.filter((post) => post.data.topic === key),
 	}))
@@ -43,13 +44,25 @@ const formatDate = (date: Date) =>
 				topic.
 			</p>
 
-			<!-- 6d: Topic filters go here -->
+			<!-- 6d: Topic filters. Without JavaScript all notes simply stay visible. -->
+			<div class="filters" role="group" aria-label="Filter by topic">
+				<button type="button" class="chip" data-filter="all" aria-pressed="true">
+					All <span class="chip-count">{posts.length}</span>
+				</button>
+				{
+					groups.map((group) => (
+						<button type="button" class="chip" data-filter={group.key} aria-pressed="false">
+							{group.name} <span class="chip-count">{group.posts.length}</span>
+						</button>
+					))
+				}
+			</div>
 
 			<!-- 6c: Notes grouped by topic -->
 			<div class="groups">
 				{
 					groups.map((group) => (
-						<section class="group">
+						<section class="group" data-topic={group.key}>
 							<div class="group-head">
 								<span class="group-code">{group.code}</span>
 								<h2>{group.name}</h2>
@@ -72,6 +85,37 @@ const formatDate = (date: Date) =>
 			</div>
 		</main>
 		<Footer />
+		<script>
+			const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+			const groups = document.querySelectorAll<HTMLElement>('.group');
+
+			function show(topic: string) {
+				// Unknown or empty topics (e.g. a card with no notes yet) fall back to "All".
+				const known = [...chips].some((chip) => chip.dataset.filter === topic);
+				const picked = known ? topic : 'all';
+				chips.forEach((chip) =>
+					chip.setAttribute('aria-pressed', String(chip.dataset.filter === picked)),
+				);
+				groups.forEach((group) => {
+					group.hidden = picked !== 'all' && group.dataset.topic !== picked;
+				});
+				return picked;
+			}
+
+			chips.forEach((chip) =>
+				chip.addEventListener('click', () => {
+					const picked = show(chip.dataset.filter ?? 'all');
+					// Keep the filter in the address so it can be shared or bookmarked.
+					const url = new URL(location.href);
+					if (picked === 'all') url.searchParams.delete('topic');
+					else url.searchParams.set('topic', picked);
+					history.replaceState(null, '', url);
+				}),
+			);
+
+			// Apply ?topic=... from the address, e.g. when coming from a homepage card.
+			show(new URLSearchParams(location.search).get('topic') ?? 'all');
+		</script>
 	</body>
 </html>
 
@@ -92,11 +136,44 @@ const formatDate = (date: Date) =>
 		line-height: 1.05;
 	}
 	.intro {
-		margin: 0 0 48px;
+		margin: 0 0 36px;
 		font-size: 18px;
 		line-height: 1.6;
 		color: var(--ink-2);
 		max-width: 620px;
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-bottom: 48px;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 18px;
+		border-radius: 999px;
+		border: 1px solid var(--border-strong);
+		background: var(--surface);
+		color: var(--ink);
+		font: 500 14px var(--font-body);
+		cursor: pointer;
+	}
+	.chip:hover {
+		border-color: var(--muted);
+	}
+	.chip[aria-pressed='true'] {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #fff;
+	}
+	.chip-count {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		opacity: 0.7;
 	}
 
 	.groups {
@@ -108,6 +185,10 @@ const formatDate = (date: Date) =>
 		display: flex;
 		flex-wrap: wrap;
 		gap: 16px 48px;
+	}
+	/* `display: flex` above would otherwise override the hidden attribute. */
+	.group[hidden] {
+		display: none;
 	}
 	.group-head {
 		flex: 1 1 220px;

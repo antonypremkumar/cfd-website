@@ -20,6 +20,7 @@ const formatDate = (date: Date) =>
 
 // One card per topic, with the number of posts in it.
 const topics = Object.entries(TOPIC_INFO).map(([key, info]) => ({
+	key,
 	...info,
 	count: posts.filter((post) => post.data.topic === key).length,
 }));
@@ -107,7 +108,7 @@ const topics = Object.entries(TOPIC_INFO).map(([key, info]) => ({
 				<div class="topic-grid">
 					{
 						topics.map((t) => (
-							<a class="topic-card" href="/blog/">
+							<a class="topic-card" href={`/blog/?topic=${t.key}`}>
 								<span class="topic-code">{t.code}</span>
 								<span class="topic-name">{t.name}</span>
 								<span class="topic-desc">{t.desc}</span>

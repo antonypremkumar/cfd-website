@@ -13,7 +13,7 @@ Rebuilding https://computational-fluid-dynamics.com/ from a fresh Astro blog sta
 3. ✅ Design tokens + self-hosted fonts (`src/styles/global.css`, `BaseHead.astro`)
 4. ✅ Header and footer components
 5. ✅ Homepage (hero + Navier–Stokes card, topic cards, latest notes)
-6. `topic` field in `src/content.config.ts` + "All notes" page with topic filters
+6. ✅ `topic` field in `src/content.config.ts` + "All notes" page with topic filters
 7. Post layout: table of contents, KaTeX maths (remark-math + rehype-katex), prev/next
 8. Move the real posts over and publish
 
