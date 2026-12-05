@@ -5,6 +5,8 @@ Rebuilding https://computational-fluid-dynamics.com/ from a fresh Astro blog sta
 
 - Design canvas: https://claude.ai/artifact/CaaJYTa8sLT9qZDavT2ePf (Home, All notes, Post page)
 - Local project: `~/Desktop/cfd-website` (fresh `npm create astro@latest -- --template blog`)
+- Repo: https://github.com/antonypremkumar/cfd-website (deploys to GitHub Pages on push to `master`)
+- Old site: `~/Desktop/etc/cfd-website` → archived repo `antonypremkumar/cfd-website-old`
 - In VS Code, the project-root `CLAUDE.md` carries the full design spec for Claude Code.
 
 ## Plan
@@ -15,7 +17,7 @@ Rebuilding https://computational-fluid-dynamics.com/ from a fresh Astro blog sta
 5. ✅ Homepage (hero + Navier–Stokes card, topic cards, latest notes)
 6. ✅ `topic` field in `src/content.config.ts` + "All notes" page with topic filters
 7. ✅ Post layout: table of contents, KaTeX maths (remark-math + rehype-katex), prev/next
-8. Move the real posts over and publish
+8. ✅ Move the real posts over and publish (live since 4 Dec 2026)
 
 ## What I learned along the way
 - **Frontmatter**: the block between `---` lines at the top of a post. Astro validates it against
@@ -28,6 +30,16 @@ Rebuilding https://computational-fluid-dynamics.com/ from a fresh Astro blog sta
   browsers don't contact Google — relevant for privacy rules in Germany.
 - **`.sr-only`**: hides text visually but keeps it for screen readers.
 - **Commit after every step** so any step can be undone.
+- **Stale dev cache**: after changing the post format in `src/content.config.ts`, the dev server can
+  keep old post data in `.astro/data-store.json`, even after a restart. Delete that file and restart.
+- **Astro 7 Markdown**: Astro 7 uses the Sätteri processor by default, which doesn't run remark/rehype
+  plugins. KaTeX needs `@astrojs/markdown-remark` installed to bring the classic processor back.
+- **Image proportions**: give `<Image>` only a `width`; with both width and height it crops.
+- **`package-lock.json`** records every installed package (including their dependencies), so it
+  grows a lot when a package with many dependencies is added. Commit it: it makes deploys install
+  exactly the tested versions.
+- **GitHub Pages custom domain** belongs to one repo at a time. Moving it: remove it from the old
+  repo's Settings → Pages, add it to the new one; DNS stays the same.
 
 ## Design tokens
 | Token | Value |
